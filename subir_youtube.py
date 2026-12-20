@@ -2,6 +2,8 @@
 import os
 import glob
 import json
+from pathlib import Path
+
 import google.auth.transport.requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
@@ -11,14 +13,26 @@ REFRESH_TOKEN = os.environ["YOUTUBE_REFRESH_TOKEN"]
 CLIENT_ID = os.environ["YOUTUBE_CLIENT_ID"]
 CLIENT_SECRET = os.environ["YOUTUBE_CLIENT_SECRET"]
 
-if not os.path.exists("videos/nuevo_video.txt"):
+CARPETA = Path("videos")
+ARCHIVO_NUEVO = CARPETA / "nuevo_video.txt"
+ARCHIVO_HISTORIAL = CARPETA / "publicados.json"
+
+if not ARCHIVO_NUEVO.exists():
     print("No hay ningún vídeo nuevo para subir.")
-    exit()
+    raise SystemExit(0)
 
-with open("videos/nuevo_video.txt", "r") as f:
-    video_id = f.read().strip()
+video_id = ARCHIVO_NUEVO.read_text().strip()
 
-videos = glob.glob(f"videos/{video_id}.*")
+if ARCHIVO_HISTORIAL.exists():
+    publicados = json.loads(ARCHIVO_HISTORIAL.read_text())
+else:
+    publicados = []
+
+if video_id in publicados:
+    print("Este vídeo ya está publicado.")
+    raise SystemExit(0)
+
+videos = glob.glob(str(CARPETA / f"{video_id}.*"))
 videos = [v for v in videos if v.lower().endswith(".mp4")]
 
 if not videos:
@@ -52,20 +66,23 @@ request = youtube.videos().insert(
             "selfDeclaredMadeForKids": False
         }
     },
-    media_body=MediaFileUpload(video, mimetype="video/mp4", resumable=True)
+    media_body=MediaFileUpload(
+        video,
+        mimetype="video/mp4",
+        resumable=True
+    )
 )
 
 response = request.execute()
 
 print("Vídeo subido correctamente:", response["id"])
 
-with open("videos/publicados.json", "r") as f:
-    publicados = json.load(f)
-
 publicados.append(video_id)
+ARCHIVO_HISTORIAL.write_text(
+    json.dumps(publicados, ensure_ascii=False, indent=2)
+)
 
-with open("videos/publicados.json", "w") as f:
-    json.dump(publicados, f)
-
-os.remove("videos/nuevo_video.txt")
+ARCHIVO_NUEVO.unlink()
 os.remove(video)
+
+print("Historial actualizado correctamente.")
