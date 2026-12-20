@@ -63,7 +63,7 @@ request = youtube.videos().insert(
 },
         },
         "status": {
-            "privacyStatus": "public",
+            "privacyStatus": "private",
             "selfDeclaredMadeForKids": False
         }
     },
