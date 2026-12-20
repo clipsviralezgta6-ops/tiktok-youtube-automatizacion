@@ -1,11 +1,11 @@
 
-
 import os
 import json
 from yt_dlp import YoutubeDL
 
 CUENTA = "https://www.tiktok.com/@danirepclips"
 ARCHIVO_ESTADO = "videos/publicados.json"
+ARCHIVO_NUEVO = "videos/nuevo_video.txt"
 
 os.makedirs("videos", exist_ok=True)
 
@@ -18,28 +18,46 @@ else:
 opciones = {
     "quiet": False,
     "no_warnings": True,
-    "playlist_items": "1",
-    "outtmpl": "videos/%(id)s.%(ext)s",
-    "format": "best",
-    "merge_output_format": "mp4",
+    "extract_flat": True,
+    "playlistend": 100,
 }
 
 try:
     with YoutubeDL(opciones) as yt:
-        print("Buscando el último vídeo...")
+        print("Revisando el historial de TikTok...")
         info = yt.extract_info(CUENTA, download=False)
-        entradas = info.get("entries") or [info]
-        video = next((v for v in entradas if v), None)
+        entradas = info.get("entries") or []
 
-        if not video:
-            print("No se encontró ningún vídeo.")
-        elif video["id"] in publicados:
-            print("Este vídeo ya está registrado.")
-        else:
-            yt.download([video["webpage_url"]])
-            with open("videos/nuevo_video.txt", "w") as f:
-                f.write(video["id"])
-            print("Vídeo nuevo descargado:", video["id"])
+        pendientes = [
+            v for v in entradas
+            if v and v.get("id") and v["id"] not in publicados
+        ]
 
+        if not pendientes:
+            print("No hay vídeos pendientes.")
+            raise SystemExit(0)
+
+        video = pendientes[-1]
+        video_url = video.get("url") or video.get("webpage_url")
+
+        opciones_descarga = {
+            "quiet": False,
+            "no_warnings": True,
+            "outtmpl": "videos/%(id)s.%(ext)s",
+            "format": "best",
+            "merge_output_format": "mp4",
+        }
+
+        with YoutubeDL(opciones_descarga) as descarga:
+            descarga.download([video_url])
+
+        with open(ARCHIVO_NUEVO, "w") as f:
+            f.write(video["id"])
+
+        print("Vídeo pendiente descargado:", video["id"])
+
+except SystemExit:
+    raise
 except Exception as error:
-    print(f"No se pudo obtener el vídeo: {error}")
+    print("Error al revisar TikTok:", error)
+    raise
