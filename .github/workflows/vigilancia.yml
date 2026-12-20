@@ -1,0 +1,17 @@
+
+name: Vigilancia TikTok
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/10 * * * *"
+
+jobs:
+  vigilancia:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar funcionamiento
+        run: |
+          echo "Agente TikTok iniciado"
+          echo "Comprobación de cuentas preparada"
+          date -u
