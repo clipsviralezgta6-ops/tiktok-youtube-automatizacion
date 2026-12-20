@@ -18,7 +18,7 @@ ARCHIVO_NUEVO = CARPETA / "nuevo_video.txt"
 ARCHIVO_HISTORIAL = CARPETA / "publicados.json"
 
 if not ARCHIVO_NUEVO.exists():
-    print("No hay ningún vídeo nuevo para subir.")
+    print("No hay ningun video nuevo para subir.")
     raise SystemExit(0)
 
 video_id = ARCHIVO_NUEVO.read_text().strip()
@@ -29,14 +29,14 @@ else:
     publicados = []
 
 if video_id in publicados:
-    print("Este vídeo ya está publicado.")
+    print("Este video ya esta publicado.")
     raise SystemExit(0)
 
 videos = glob.glob(str(CARPETA / f"{video_id}.*"))
 videos = [v for v in videos if v.lower().endswith(".mp4")]
 
 if not videos:
-    raise Exception("No se encuentra el MP4 del vídeo nuevo.")
+    raise Exception("No se encuentra el MP4 del video nuevo.")
 
 video = videos[0]
 
@@ -56,14 +56,21 @@ request = youtube.videos().insert(
     part="snippet,status",
     body={
         "snippet": {
-    "title": "GTA 6 🔥 Los mejores momentos de DaniRep 😂 #GTA6 #DaniRep #Shorts",
-    "description": "Los mejores clips de DaniRep jugando a GTA 6. 🔥😂 #GTA6 #DaniRep #GTA6Gameplay #Shorts #Gaming #Viral",
-    "tags": ["GTA 6", "GTA6", "DaniRep", "GTA6 Gameplay", "Gaming", "Shorts", "Viral"],
-    "categoryId": "20"
-},
+            "title": "GTA 6 🔥 Los mejores momentos de DaniRep 😂 #GTA6 #DaniRep #Shorts",
+            "description": "Los mejores clips de DaniRep jugando a GTA 6. 🔥😂 #GTA6 #DaniRep #GTA6Gameplay #Shorts #Gaming #Viral",
+            "tags": [
+                "GTA 6",
+                "GTA6",
+                "DaniRep",
+                "GTA6 Gameplay",
+                "Gaming",
+                "Shorts",
+                "Viral"
+            ],
+            "categoryId": "20"
         },
         "status": {
-            "privacyStatus": "private",
+            "privacyStatus": "public",
             "selfDeclaredMadeForKids": False
         }
     },
@@ -76,9 +83,10 @@ request = youtube.videos().insert(
 
 response = request.execute()
 
-print("Vídeo subido correctamente:", response["id"])
+print("Video subido correctamente:", response["id"])
 
 publicados.append(video_id)
+
 ARCHIVO_HISTORIAL.write_text(
     json.dumps(publicados, ensure_ascii=False, indent=2)
 )
