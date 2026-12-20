@@ -1,11 +1,13 @@
 
-
 name: Vigilancia TikTok
 
 on:
   workflow_dispatch:
   schedule:
     - cron: "*/10 * * * *"
+
+permissions:
+  contents: write
 
 jobs:
   vigilancia:
@@ -14,6 +16,8 @@ jobs:
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Preparar Python
         uses: actions/setup-python@v5
@@ -26,17 +30,17 @@ jobs:
       - name: Buscar y descargar vídeo
         run: python detectar_tiktok.py
 
-      - name: Guardar vídeo descargado
-        uses: actions/upload-artifact@v4
-        with:
-          name: videos-tiktok
-          path: videos/
-          if-no-files-found: warn
-          retention-days: 2
-
       - name: Subir vídeo a YouTube
         env:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
         run: python subir_youtube.py
+
+      - name: Guardar historial en GitHub
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add videos/publicados.json
+          git commit -m "Actualizar historial de vídeos" || echo "Sin cambios"
+          git push
