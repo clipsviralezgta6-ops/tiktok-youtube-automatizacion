@@ -56,13 +56,14 @@ request = youtube.videos().insert(
     part="snippet,status",
     body={
         "snippet": {
-            "title": "Vídeo viral #shorts",
-            "description": "Vídeo compartido con autorización del creador. #shorts",
-            "tags": ["shorts", "viral"],
-            "categoryId": "24"
+    "title": "GTA 6 🔥 Los mejores momentos de DaniRep 😂 #GTA6 #DaniRep #Shorts",
+    "description": "Los mejores clips de DaniRep jugando a GTA 6. 🔥😂 #GTA6 #DaniRep #GTA6Gameplay #Shorts #Gaming #Viral",
+    "tags": ["GTA 6", "GTA6", "DaniRep", "GTA6 Gameplay", "Gaming", "Shorts", "Viral"],
+    "categoryId": "20"
+},
         },
         "status": {
-            "privacyStatus": "private",
+            "privacyStatus": "public",
             "selfDeclaredMadeForKids": False
         }
     },
