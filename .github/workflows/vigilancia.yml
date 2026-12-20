@@ -1,4 +1,5 @@
 
+
 name: Vigilancia TikTok
 
 on:
@@ -19,11 +20,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Instalar yt-dlp
-        run: pip install -U yt-dlp
-
-      - name: Instalar librerías de YouTube
-        run: pip install google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib
+      - name: Instalar librerías
+        run: pip install -U yt-dlp google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib
 
       - name: Buscar y descargar vídeo
         run: python detectar_tiktok.py
@@ -36,10 +34,9 @@ jobs:
           if-no-files-found: warn
           retention-days: 2
 
-              - name: Subir vídeo a YouTube
-         env:
+      - name: Subir vídeo a YouTube
+        env:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
         run: python subir_youtube.py
-
