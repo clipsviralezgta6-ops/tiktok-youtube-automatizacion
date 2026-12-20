@@ -9,9 +9,27 @@ on:
 jobs:
   vigilancia:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Comprobar funcionamiento
-        run: |
-          echo "Agente TikTok iniciado"
-          echo "Comprobación de cuentas preparada"
-          date -u
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar yt-dlp
+        run: pip install -U yt-dlp
+
+      - name: Buscar y descargar vídeo
+        run: python detectar_tiktok.py
+
+      - name: Guardar vídeo descargado
+        uses: actions/upload-artifact@v4
+        with:
+          name: videos-tiktok
+          path: videos/
+          if-no-files-found: warn
+          retention-days: 2
+
