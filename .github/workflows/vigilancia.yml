@@ -22,6 +22,9 @@ jobs:
       - name: Instalar yt-dlp
         run: pip install -U yt-dlp
 
+      - name: Instalar librerías de YouTube
+        run: pip install google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib
+
       - name: Buscar y descargar vídeo
         run: python detectar_tiktok.py
 
